@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CJ Affiliate API Tester (With Proxy)</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        line-height: 1.6;
+        background-color: #f5f5f5;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #333;
+        margin-bottom: 30px;
+        text-align: center;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #555;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #007cba;
+      }
+      button {
+        background: #007cba;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s;
+        margin-right: 10px;
+      }
+      button:hover {
+        background: #005a87;
+      }
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+      .results {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border-left: 4px solid #007cba;
+      }
+      .error {
+        background: #fee;
+        border-left-color: #e74c3c;
+        color: #c0392b;
+      }
+      .success {
+        background: #efe;
+        border-left-color: #27ae60;
+        color: #27ae60;
+      }
+      pre {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 6px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        font-size: 13px;
+      }
+      .link-result {
+        background: white;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+      }
+      .link-result h4 {
+        margin: 0 0 10px 0;
+        color: #333;
+      }
+      .link-result p {
+        margin: 5px 0;
+        color: #666;
+      }
+      .info {
+        background: #e3f2fd;
+        border: 1px solid #90caf9;
+        color: #1976d2;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+      .toggle-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .toggle {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 34px;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+      input:checked + .slider {
+        background-color: #007cba;
+      }
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔗 CJ Affiliate API Tester (Proxy Version)</h1>
+
+      <div class="info">
+        <strong>🎯 Proxy Server Solution:</strong> This version uses a local
+        proxy server to bypass CORS. <br /><strong>Setup:</strong>
+        <ol style="margin: 10px 0; padding-left: 20px">
+          <li>
+            Install dependencies:
+            <code>npm install express cors node-fetch</code>
+          </li>
+          <li>Start proxy server: <code>node cj-proxy-server.js</code></li>
+          <li>
+            Access this page at:
+            <code>http://localhost:3001/test-cj-proxy.html</code>
+          </li>
+        </ol>
+      </div>
+
+      <div class="toggle-group">
+        <label for="useProxy">Use Local Proxy Server:</label>
+        <label class="toggle">
+          <input type="checkbox" id="useProxy" checked />
+          <span class="slider"></span>
+        </label>
+        <span id="proxyStatus">✅ Using local proxy (recommended)</span>
+      </div>
+
+      <form id="apiForm">
+        <div class="form-group">
+          <label for="developerKey">Developer Key (Bearer Token):</label>
+          <input
+            type="password"
+            id="developerKey"
+            placeholder="Your CJ Developer Key"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="websiteId">Website ID (CID):</label>
+          <input
+            type="text"
+            id="websiteId"
+            placeholder="Your Website ID"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="keywords">Keywords:</label>
+          <input
+            type="text"
+            id="keywords"
+            placeholder="e.g., furniture chair sofa"
+            value="furniture"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="recordsPerPage">Records Per Page:</label>
+          <select id="recordsPerPage">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="linkType">Link Type:</label>
+          <select id="linkType">
+            <option value="Text Link">Text Link</option>
+            <option value="Banner">Banner</option>
+            <option value="Advanced Link">Advanced Link</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="promotionType">Promotion Type:</label>
+          <select id="promotionType">
+            <option value="product">Product</option>
+            <option value="Coupon">Coupon</option>
+            <option value="Sale/Promotion">Sale/Promotion</option>
+          </select>
+        </div>
+
+        <button type="submit" id="submitBtn">🔍 Search Links</button>
+        <button type="button" onclick="clearResults()">🗑️ Clear Results</button>
+      </form>
+
+      <div id="results"></div>
+    </div>
+
+    <script>
+      // Toggle proxy usage
+      document
+        .getElementById("useProxy")
+        .addEventListener("change", function () {
+          const status = document.getElementById("proxyStatus");
+          if (this.checked) {
+            status.textContent = "✅ Using local proxy (recommended)";
+            status.style.color = "#27ae60";
+          } else {
+            status.textContent = "⚠️ Direct API (may cause CORS error)";
+            status.style.color = "#e74c3c";
+          }
+        });
+
+      document
+        .getElementById("apiForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const submitBtn = document.getElementById("submitBtn");
+          const resultsDiv = document.getElementById("results");
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "🔄 Searching...";
+
+          try {
+            const formData = {
+              developerKey: document.getElementById("developerKey").value,
+              websiteId: document.getElementById("websiteId").value,
+              keywords: document.getElementById("keywords").value,
+              recordsPerPage: document.getElementById("recordsPerPage").value,
+              linkType: document.getElementById("linkType").value,
+              promotionType: document.getElementById("promotionType").value,
+            };
+
+            const useProxy = document.getElementById("useProxy").checked;
+            const result = await searchCJLinks(formData, useProxy);
+            displayResults(result, "success");
+          } catch (error) {
+            displayResults({ error: error.message }, "error");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "🔍 Search Links";
+          }
+        });
+
+      async function searchCJLinks(params, useProxy = true) {
+        const queryParams = new URLSearchParams({
+          "website-id": params.websiteId,
+          keywords: params.keywords,
+          "records-per-page": params.recordsPerPage,
+          "page-number": "1",
+          "link-type": params.linkType,
+          "promotion-type": params.promotionType,
+          "advertiser-ids": "joined",
+        });
+
+        let url;
+        if (useProxy) {
+          // Use local proxy server
+          url = `http://localhost:3001/api/cj-search?${queryParams}`;
+        } else {
+          // Direct API call (will likely fail due to CORS)
+          url = `https://link-search.api.cj.com/v2/link-search?${queryParams}`;
+        }
+
+        const headers = {
+          Authorization: `Bearer ${params.developerKey}`,
+          Accept: "application/json",
+        };
+
+        console.log("Making request to:", url);
+        console.log("Headers:", {
+          ...headers,
+          Authorization: "Bearer [HIDDEN]",
+        });
+
+        const response = await fetch(url, {
+          method: "GET",
+          headers: headers,
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(
+            `HTTP ${response.status}: ${response.statusText}\n${errorText}`
+          );
+        }
+
+        return await response.json();
+      }
+
+      function displayResults(data, type) {
+        const resultsDiv = document.getElementById("results");
+
+        if (type === "error") {
+          resultsDiv.innerHTML = `
+                    <div class="results error">
+                        <h3>❌ Error</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+          return;
+        }
+
+        let html = `<div class="results success">
+                <h3>✅ API Response</h3>
+            `;
+
+        if (data.links && data.links.length > 0) {
+          html += `<p><strong>Found ${data.links.length} links:</strong></p>`;
+
+          data.links.forEach((link, index) => {
+            html += `
+                        <div class="link-result">
+                            <h4>🔗 Link ${index + 1}</h4>
+                            <p><strong>Advertiser:</strong> ${
+                              link["advertiser-name"] || "N/A"
+                            }</p>
+                            <p><strong>Link Name:</strong> ${
+                              link["link-name"] || "N/A"
+                            }</p>
+                            <p><strong>Category:</strong> ${
+                              link["category"] || "N/A"
+                            }</p>
+                            <p><strong>Performance Incentive:</strong> ${
+                              link["performance-incentive"] || "N/A"
+                            }</p>
+                            <p><strong>Seven Day EPC:</strong> ${
+                              link["seven-day-epc"] || "N/A"
+                            }</p>
+                            ${
+                              link["click-url"]
+                                ? `<p><strong>Click URL:</strong> <a href="${link["click-url"]}" target="_blank">Open Link</a></p>`
+                                : ""
+                            }
+                        </div>
+                    `;
+          });
+        } else {
+          html += "<p>No links found for the given criteria.</p>";
+        }
+
+        html += `
+                <details style="margin-top: 20px;">
+                    <summary style="cursor: pointer; font-weight: bold;">📄 Raw JSON Response</summary>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                </details>
+            </div>`;
+
+        resultsDiv.innerHTML = html;
+      }
+
+      function clearResults() {
+        document.getElementById("results").innerHTML = "";
+      }
+
+      console.log("🎉 CJ API Tester (Proxy Version) loaded!");
+      console.log(
+        "💡 Make sure your proxy server is running on localhost:3001"
+      );
+    </script>
+  </body>
+</html>

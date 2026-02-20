@@ -1,0 +1,24 @@
+# FastAPI and web server
+fastapi>=0.115.0
+uvicorn[standard]>=0.31.0
+python-multipart>=0.0.12
+
+# Pydantic for data validation
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Google Gemini AI (new SDK - GA as of May 2025)
+google-genai>=0.3.0
+
+# Supabase
+supabase>=2.9.0
+
+# Image processing
+pillow>=10.4.0
+
+# Async utilities
+aiofiles>=24.1.0
+httpx>=0.27.0
